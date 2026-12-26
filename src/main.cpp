@@ -8,15 +8,6 @@
 // Motion sensor pin assignment.
 #define PIN_PIR D5
 
-enum LIGHT_STATE {
-  RED,
-  YELLOW,
-  GREEN
-};
-
-bool motionDetected = false;
-LIGHT_STATE currentLight = RED;
-
 void setup() {
 
   // Configuring LED pins.
