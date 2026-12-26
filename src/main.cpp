@@ -8,6 +8,9 @@
 // Motion sensor pin assignment.
 #define PIN_PIR D5
 
+#define MOTION_INACTIVITY_THRESHOLD 3000
+#define YELLOW_HOLD_DURATION 3000
+
 enum LIGHT_STATE {
   RED,
   YELLOW,
@@ -16,6 +19,7 @@ enum LIGHT_STATE {
 
 volatile bool motionDetected = false;
 LIGHT_STATE currentLight = RED;
+long greenStart = millis();
 
 void IRAM_ATTR isr() {
   motionDetected = true;
@@ -72,15 +76,45 @@ void setup() {
 
 void loop() {
 
+  // If motion detected, check for red, and set to green if motion detected.
   if(motionDetected) {
 
-    setLightState(YELLOW);
-    delay(1000);
+    Serial.println("[INFO] An object has approached the sensor.");
+
+    // If current light is red, set to green and start inactivity timer.
+    if(currentLight == RED) {
+      Serial.println("[GREEN] Object may proceed.");
+      setLightState(GREEN);
+      greenStart = millis();
+    }
+    
     motionDetected = false;
 
-  } else {
+  // If no motion detected while green, check inactivity time.
+  } else if (!motionDetected && currentLight == GREEN) {
 
-    setLightState(RED);
+    long greenDuration = millis() - greenStart;
+
+    // If no motion detected for threshold-specified duraction, enact stop light procedure.
+    if(greenDuration >= MOTION_INACTIVITY_THRESHOLD) {
+
+      Serial.println("[YELLOW] Inactivity time (" + String(MOTION_INACTIVITY_THRESHOLD) + "ms) exceeded. Proceed with caution during transition to red.");
+      setLightState(YELLOW);
+
+      long yellowStart = millis();
+      long yellowDuration = 0;
+
+      // Compute yellow duration until held duration surpassed.
+      do {
+        yellowDuration = millis() - yellowStart;
+      } while(yellowDuration <= YELLOW_HOLD_DURATION);
+      
+      // Set light state to red and reset green timer.
+      setLightState(RED);
+      Serial.println("[RED] Object cannot proceed until motion detected.");
+      greenStart = 0;
+
+    }
 
   }
 
