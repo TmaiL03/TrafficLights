@@ -79,7 +79,7 @@ void loop() {
   // If motion detected, check for red, and set to green if motion detected.
   if(motionDetected) {
 
-    Serial.println("[INFO] An object has approached the sensor.");
+    Serial.println("[INFO] Motion has been detected by the sensor.");
 
     // If current light is red, set to green and start inactivity timer.
     if(currentLight == RED) {
@@ -107,6 +107,7 @@ void loop() {
       // Compute yellow duration until held duration surpassed.
       do {
         yellowDuration = millis() - yellowStart;
+        yield();
       } while(yellowDuration <= YELLOW_HOLD_DURATION);
       
       // Set light state to red and reset green timer.
