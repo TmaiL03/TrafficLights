@@ -22,7 +22,10 @@ LIGHT_STATE currentLight = RED;
 long greenStart = millis();
 
 void IRAM_ATTR isr() {
-  motionDetected = true;
+  // Guard preventing immediate pivots from yellow to green state (unrealistic).
+  if(currentLight != YELLOW) {
+    motionDetected = true;
+  }
 }
 
 // Setting LED state.
